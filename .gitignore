@@ -1,0 +1,26 @@
+# 비밀 정보
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# 개인 설정 (Claude Code)
+.claude/settings.local.json
+CLAUDE.local.md
+
+# 편집기
+.vscode/
+.idea/
+*.swp
+*~
+
+# 운영체제
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# 의존성, 로그, 임시 파일
+node_modules/
+*.log
+*.tmp

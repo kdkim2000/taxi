@@ -1,0 +1,197 @@
+# 아키텍처: 경남 택시운전자격 시험 대비 앱
+
+요구사항은 [PRD.md](PRD.md)를 따른다. 이 문서는 그것을 어떤 구조로 만드는지 정한다.
+
+## 1. 한눈에 보기
+
+서버 없는 정적 웹앱이다. `public/` 폴더를 Vercel이 그대로 서비스한다. 휴대폰에 설치해 오프라인으로 쓸 수 있고, 개발할 때는 `public/index.html`을 더블클릭해 실행한다.
+
+```text
+data/*.js  (문제, 암기표)
+    │
+js/core/   (출제, 채점: 화면과 저장소를 모르는 순수 함수)
+    │
+js/ui/     (화면)  ───  js/store.js  (localStorage)
+    │
+js/app.js  (시작, 화면 전환, 서비스 워커 등록)
+```
+
+의존 방향은 `app → ui → core, store → data`이다. 반대 방향으로 부르지 않는다.
+
+## 2. 의사결정
+
+| # | 결정 | 이유 | 감수하는 것 |
+| --- | --- | --- | --- |
+| 1 | Vercel 정적 배포 + PWA | 주소로 접속하고, 휴대폰에 설치해 오프라인으로 푼다 | 파일이 늘고 공개 URL이 생긴다. 첫 접속에는 인터넷이 필요하다 |
+| 2 | JS를 역할별 파일로 분리 | 파일이 작아지고 출제·채점을 따로 검사할 수 있다 | `<script>` 순서를 직접 관리한다 |
+| 3 | 개발용 Node 검사 스크립트 | 문제 200개 이상은 눈으로 검사하기 어렵다 | 개발할 때 Node가 필요하다 (앱 실행에는 불필요) |
+| 4 | ES 모듈 대신 일반 스크립트 | `file://` 더블클릭 실행을 유지한다 | 전역 이름공간 `window.App`을 쓴다 |
+| 5 | 주소의 `#` 뒤로 화면 전환 | `file://`에서 동작하고, 서버 경로 설정 없이 뒤로가기와 새로고침이 된다 | 주소가 `#/study` 형태가 된다 |
+| 6 | 배포 파일을 `public/`에 모은다 | `docs/`, `scripts/`, `CLAUDE.md`가 웹에 노출되지 않는다 | 경로가 한 단계 깊어진다 |
+
+## 3. 파일 구조
+
+```text
+public/                        배포되는 것은 이 폴더뿐
+  index.html                   화면 틀 하나, 스크립트 로드
+  manifest.webmanifest         설치 정보
+  sw.js                        오프라인 캐시
+  icons/                       icon-192.png, icon-512.png
+  css/style.css
+  js/
+    config.js                  과목, 문항 수, 시험 시간, 합격선
+    core/quiz.js               섞기, 학습 순서, 모의고사 출제, 채점
+    store.js                   학습 기록과 설정 읽기·쓰기
+    ui/dom.js                  요소 생성 도우미
+    ui/home.js                 홈
+    ui/study.js                과목 선택, 문제 풀이
+    ui/wrong.js                오답노트 (풀이 화면은 study.js 재사용)
+    ui/exam.js                 시험 안내, 모의고사, 결과
+    ui/geo.js                  지리 암기
+    app.js                     라우터, 시작
+  data/
+    law.js  safety.js  service.js  geo.js
+scripts/
+  check.js                     개발용 검사
+docs/                          문서
+vercel.json                    배포 설정
+```
+
+스크립트 로드 순서: `config → data → core → store → ui/dom → ui/* → app`
+
+## 4. 모듈
+
+각 파일은 즉시 실행 함수로 감싸고 `window.App`에 필요한 것만 올린다.
+
+### config.js
+
+시험 기준의 숫자는 여기에만 둔다: 과목 ID와 이름, 과목별 문항 수(20·20·20·10), 70분, 합격 42문항.
+
+### core/quiz.js
+
+`document`, `localStorage`를 쓰지 않는다. 입력을 바꾸지 않고 결과를 돌려준다. 난수 함수는 인자로 바꿔 끼울 수 있게 한다.
+
+| 함수 | 하는 일 |
+| --- | --- |
+| `shuffle(list, random)` | 새 배열로 섞는다 |
+| `shuffleChoices(question, random)` | 섞은 보기와 새 정답 위치 |
+| `studyOrder(questions, solved, random)` | 안 푼 문제를 앞에 둔다 |
+| `buildExam(questions, subjects, random)` | 과목 순서대로, 과목별 문항 수만큼 무작위로 뽑는다. 모자라면 과목과 부족한 수를 돌려준다 |
+| `grade(examQuestions, answers, passScore)` | 총점, 과목별 점수, 합격 여부, 틀린 ID |
+
+### store.js
+
+| 함수 | 하는 일 |
+| --- | --- |
+| `load()` | 저장된 기록. 없거나 깨졌으면 빈 기록 |
+| `recordAnswer(id, correct)` | `solved` 갱신, 틀리면 `wrong`에 추가, 맞히면 제거 |
+| `addExam(result)` | 결과 추가, 최근 10개 유지 |
+| `setFontScale(step)` | 글자 크기 단계 저장 |
+| `reset()` | 기록 초기화 |
+
+- `localStorage`는 이 파일에서만 접근한다
+- 키는 `gntaxi.v1`. 형식은 PRD 6절을 따르고, 형식이 바뀌면 키의 버전을 올려 옮긴다
+- 저장에 실패하면 메모리에만 두고, 기록이 남지 않는다고 화면에 알린다
+- `data/`에서 사라진 ID는 통계와 오답노트에서 무시한다
+
+### ui/
+
+- 화면마다 `render(root)` 하나를 둔다. 화면을 바꿀 때 `root`를 비우고 다시 그린다
+- 문제 글자는 `textContent`로 넣고 `innerHTML`은 쓰지 않는다
+- 타이머처럼 정리할 것이 있는 화면은 정리 함수를 돌려주고, 라우터가 떠날 때 부른다
+
+### app.js
+
+| 주소 | 화면 |
+| --- | --- |
+| `#/` | 홈 |
+| `#/study` | 과목 선택 |
+| `#/study/{과목}` | 문제 풀이 |
+| `#/wrong` | 오답노트 |
+| `#/wrong/{과목}` | 오답 다시 풀기 |
+| `#/exam` | 모의고사 |
+| `#/geo` | 지리 암기 |
+
+모르는 주소는 홈으로 보낸다. 결과 화면은 `#/exam` 안에서 보여준다.
+
+## 5. 모의고사 상태
+
+```text
+시험 안내 ──(시험 시작, 출제 성공)──▶ 진행 중 ──(제출 또는 시간 종료)──▶ 결과
+    ▲                                   │
+    └───────────(나가기 확인)───────────┘
+```
+
+- 시험 상태는 메모리에만 둔다. 새로고침하면 사라진다
+- 남은 시간은 `끝나는 시각 - 현재 시각`으로 계산한다. 화면이 꺼졌다 켜져도 시간이 밀리지 않는다
+- 진행 중 다른 화면으로 가면 확인을 받는다. 새로고침과 창 닫기는 `beforeunload`로 경고한다 (일부 휴대폰 브라우저는 경고를 띄우지 않는다)
+- 기록과 오답은 제출할 때 한 번 저장한다
+- 시험 화면에는 홈 메뉴 대신 "나가기"만 둔다
+
+### 시험 화면 배치
+
+```text
+┌ 과목명 ········ 남은 시간 · 안 푼 문항 · 글자 크기 ┐
+│ 문제                          │ 답안 표기란       │
+│  ① ② ③ ④                      │ 1~70              │
+└ 이전 · 다음 ················· 제출 ────────────────┘
+```
+
+- 폭 768px 미만에서는 답안 표기란을 숨기고 버튼으로 연다
+- 글자 크기는 최상위 요소의 값 하나를 바꾸고, 화면의 글자 단위는 `rem`을 쓴다
+- 실제 시험 화면을 확인하지 못한 가정이므로(PRD 2절), 배치 변경이 `ui/exam.js`와 CSS 안에서 끝나게 한다
+
+## 6. 오프라인과 배포
+
+### 서비스 워커 (`sw.js`)
+
+- 설치할 때 앱 파일 전부를 캐시에 담는다
+- 요청은 **네트워크를 먼저** 쓰고 실패하면 캐시를 쓴다. 고친 정답이 옛 캐시에 가려지지 않게 하기 위해서다
+- 같은 출처의 `GET` 성공 응답만 캐시한다
+- 캐시 이름은 `gntaxi-v1`처럼 짓고, 이 접두어의 옛 캐시만 지운다
+
+### `file://`와 웹의 차이
+
+- 서비스 워커 등록과 manifest 연결은 `http(s)`에서만 `app.js`가 한다. `file://`에서는 하지 않아 콘솔 오류가 나지 않는다
+- 학습 기록은 주소별로 따로 저장된다. 파일 실행, Vercel 미리보기 주소, 운영 주소의 기록은 서로 합쳐지지 않는다. 공부는 운영 주소에서 한다
+
+### Vercel 배포
+
+GitHub 저장소 `kdkim2000/taxi`를 Vercel에 연결한다. 연결은 Vercel 계정에서 사용자가 한 번 해야 한다.
+
+`vercel.json`:
+
+```json
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "outputDirectory": "public",
+  "headers": [
+    {
+      "source": "/sw.js",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+    }
+  ]
+}
+```
+
+- 빌드 명령과 환경 변수는 없다 ([설정 문서](https://vercel.com/docs/project-configuration/vercel-json))
+- [push할 때마다 배포된다](https://vercel.com/docs/git/vercel-for-github). 운영 브랜치는 [`main`, 없으면 `master`](https://vercel.com/docs/git)다. 현재 저장소는 `main`을 쓴다
+- push가 곧 배포이므로 push 전에 `node scripts/check.js`를 통과시킨다
+- 운영 주소는 누구나 접속할 수 있다고 보고, 개인 정보를 넣지 않는다. 접근 제한 설정은 배포 후 확인한다
+- 무료 요금제(Hobby)는 개인의 비상업 용도에 한한다
+- Vercel CLI를 쓰면 생기는 `.vercel/`은 `.gitignore`에 넣는다
+
+## 7. 검사 (`scripts/check.js`)
+
+`node scripts/check.js`로 실행한다. 외부 패키지 없이 `node:fs`, `node:assert`만 쓴다. `public/`의 `data/`, `js/config.js`, `js/core/`를 가짜 `window`로 읽어 검사하고, 실패하면 0이 아닌 코드로 끝난다.
+
+| 대상 | 검사 |
+| --- | --- |
+| 문제 | `id` 중복과 형식, 과목 일치, 보기 4개(서로 다름), `answer` 0~3, 해설과 `source` 있음 |
+| 출제·채점 | 과목별 문항 수, 중복 없음, 문제 부족 처리, 안 푼 문제 오답, 41문항 불합격·42문항 합격, 섞은 뒤 정답 유지 |
+| 배포 파일 | `sw.js`의 캐시 목록과 `public/`의 실제 파일이 같음 |
+
+과목별 문제 수와 목표(60·60·60·30)는 알려주기만 하고 실패로 치지 않는다.
+
+정답이 사실과 맞는지는 이 스크립트가 검사할 수 없다. `source`를 직접 대조해야 한다.
