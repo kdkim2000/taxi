@@ -7,9 +7,9 @@
 서버 없는 정적 웹앱이다. `public/` 폴더를 Vercel이 그대로 서비스한다. 휴대폰에 설치해 오프라인으로 쓸 수 있고, 개발할 때는 `public/index.html`을 더블클릭해 실행한다.
 
 ```text
-data/*.js  (문제, 암기표)
+data/     (이론, 문제, 암기표)
     │
-js/core/   (출제, 채점: 화면과 저장소를 모르는 순수 함수)
+js/core/   (출제, 채점, 진도: 화면과 저장소를 모르는 순수 함수)
     │
 js/ui/     (화면)  ───  js/store.js  (localStorage)
     │
@@ -24,10 +24,12 @@ js/app.js  (시작, 화면 전환, 서비스 워커 등록)
 | --- | --- | --- | --- |
 | 1 | Vercel 정적 배포 + PWA | 주소로 접속하고, 휴대폰에 설치해 오프라인으로 푼다 | 파일이 늘고 공개 URL이 생긴다. 첫 접속에는 인터넷이 필요하다 |
 | 2 | JS를 역할별 파일로 분리 | 파일이 작아지고 출제·채점을 따로 검사할 수 있다 | `<script>` 순서를 직접 관리한다 |
-| 3 | 개발용 Node 검사 스크립트 | 문제 200개 이상은 눈으로 검사하기 어렵다 | 개발할 때 Node가 필요하다 (앱 실행에는 불필요) |
+| 3 | 개발용 Node 검사 스크립트 | 이론 15장과 문제 200개 이상은 눈으로 검사하기 어렵다 | 개발할 때 Node가 필요하다 (앱 실행에는 불필요) |
 | 4 | ES 모듈 대신 일반 스크립트 | `file://` 더블클릭 실행을 유지한다 | 전역 이름공간 `window.App`을 쓴다 |
-| 5 | 주소의 `#` 뒤로 화면 전환 | `file://`에서 동작하고, 서버 경로 설정 없이 뒤로가기와 새로고침이 된다 | 주소가 `#/study` 형태가 된다 |
+| 5 | 주소의 `#` 뒤로 화면 전환 | `file://`에서 동작하고, 서버 경로 설정 없이 뒤로가기와 새로고침이 된다 | 주소가 `#/quiz` 형태가 된다 |
 | 6 | 배포 파일을 `public/`에 모은다 | `docs/`, `scripts/`, `CLAUDE.md`가 웹에 노출되지 않는다 | 경로가 한 단계 깊어진다 |
+| 7 | 이론을 HTML이 아닌 블록 데이터로 둔다 | `innerHTML` 없이 그리고, 절 ID와 출처를 검사할 수 있다 | 쓸 수 있는 모양이 문단·목록·표·주의로 제한된다 |
+| 8 | 이론과 문제를 장 ID로 묶는다 | 이론 ↔ 문제 이동, 장별 진도, 취약 장이 같은 기준을 쓴다 | 장 구성을 바꾸면 데이터를 함께 고쳐야 한다 |
 
 ## 3. 파일 구조
 
@@ -39,18 +41,23 @@ public/                        배포되는 것은 이 폴더뿐
   icons/                       icon-192.png, icon-512.png
   css/style.css
   js/
-    config.js                  과목, 문항 수, 시험 시간, 합격선
+    config.js                  과목, 장, 문항 수, 시험 시간, 합격선
     core/quiz.js               섞기, 학습 순서, 모의고사 출제, 채점
+    core/progress.js           장별 진도, 정답률, 취약 장
     store.js                   학습 기록과 설정 읽기·쓰기
     ui/dom.js                  요소 생성 도우미
-    ui/home.js                 홈
-    ui/study.js                과목 선택, 문제 풀이
-    ui/wrong.js                오답노트 (풀이 화면은 study.js 재사용)
+    ui/nav.js                  상단 메뉴, 다크 모드
+    ui/home.js                 진도, 취약 장, 최근 결과
+    ui/theory.js               이론 목록, 본문
+    ui/quiz.js                 문제풀기 목록 (장, 오답노트, 북마크)
+    ui/solve.js                문제 풀이 (장·오답·북마크가 함께 사용)
     ui/exam.js                 시험 안내, 모의고사, 결과
     ui/geo.js                  지리 암기
     app.js                     라우터, 시작
   data/
-    law.js  safety.js  service.js  geo.js
+    theory/                    law.js  safety.js  service.js  geo.js
+    questions/                 law.js  safety.js  service.js  geo.js
+    geo.js                     지리 암기표
 scripts/
   check.js                     개발용 검사
   serve.js                     로컬 확인용 서버
@@ -66,7 +73,7 @@ vercel.json                    배포 설정
 
 ### config.js
 
-시험 기준의 숫자는 여기에만 둔다: 과목 ID와 이름, 과목별 문항 수(20·20·20·10), 70분, 합격 42문항.
+시험 기준의 숫자와 장 목록은 여기에만 둔다: 과목 ID와 이름, 장 ID와 제목(PRD 2절), 과목별 문항 수(20·20·20·10), 70분, 합격 42문항.
 
 ### core/quiz.js
 
@@ -80,6 +87,13 @@ vercel.json                    배포 설정
 | `buildExam(questions, subjects, random)` | 과목 순서대로, 과목별 문항 수만큼 무작위로 뽑는다. 모자라면 과목과 부족한 수를 돌려준다 |
 | `grade(examQuestions, answers, passScore)` | 총점, 과목별 점수, 합격 여부, 틀린 ID |
 
+### core/progress.js
+
+| 함수 | 하는 일 |
+| --- | --- |
+| `chapterStats(questions, solved)` | 장별 전체 수, 푼 수, 맞은 수 |
+| `weakChapters(stats, minSolved, count)` | 5문제 이상 푼 장 중 정답률 낮은 순 3개 |
+
 ### store.js
 
 | 함수 | 하는 일 |
@@ -87,7 +101,9 @@ vercel.json                    배포 설정
 | `load()` | 저장된 기록. 없거나 깨졌으면 빈 기록 |
 | `recordAnswer(id, correct)` | `solved` 갱신, 틀리면 `wrong`에 추가, 맞히면 제거 |
 | `addExam(result)` | 결과 추가, 최근 10개 유지 |
+| `toggleBookmark(id)` | 북마크 넣기·빼기 |
 | `setFontScale(step)` | 글자 크기 단계 저장 |
+| `setTheme(theme)` | 다크 모드 선택 저장 |
 | `reset()` | 기록 초기화 |
 
 - `localStorage`는 이 파일에서만 접근한다
@@ -99,6 +115,8 @@ vercel.json                    배포 설정
 
 - 화면마다 `render(root)` 하나를 둔다. 화면을 바꿀 때 `root`를 비우고 다시 그린다
 - 문제 글자는 `textContent`로 넣고 `innerHTML`은 쓰지 않는다
+- 이론의 `source`와 문제의 `source`가 주소이면 링크로 보여준다
+- 다크 모드는 최상위 요소의 `data-theme` 속성과 CSS 변수로 처리한다. 값이 없으면 `prefers-color-scheme`을 따른다
 - 타이머처럼 정리할 것이 있는 화면은 정리 함수를 돌려주고, 라우터가 떠날 때 부른다
 
 ### app.js
@@ -106,10 +124,13 @@ vercel.json                    배포 설정
 | 주소 | 화면 |
 | --- | --- |
 | `#/` | 홈 |
-| `#/study` | 과목 선택 |
-| `#/study/{과목}` | 문제 풀이 |
-| `#/wrong` | 오답노트 |
-| `#/wrong/{과목}` | 오답 다시 풀기 |
+| `#/theory` | 이론 목록 |
+| `#/theory/{장}` | 이론 본문 |
+| `#/theory/{장}/{절}` | 이론 본문의 해당 절 (열고 그 위치로 스크롤) |
+| `#/quiz` | 문제풀기 목록 |
+| `#/quiz/{장}` | 장별 문제 풀이 |
+| `#/wrong` | 오답 다시 풀기 |
+| `#/bookmarks` | 북마크 문제 풀기 |
 | `#/exam` | 모의고사 |
 | `#/geo` | 지리 암기 |
 
@@ -185,14 +206,16 @@ GitHub 저장소 `kdkim2000/taxi`를 Vercel에 연결한다. 연결은 Vercel �
 
 ## 7. 검사 (`scripts/check.js`)
 
-`node scripts/check.js`로 실행한다. 외부 패키지 없이 `node:fs`, `node:assert`만 쓴다. `public/`의 `data/`, `js/config.js`, `js/core/`를 가짜 `window`로 읽어 검사하고, 실패하면 0이 아닌 코드로 끝난다.
+`node scripts/check.js`로 실행한다. 외부 패키지 없이 `node:fs`, `node:assert`만 쓴다. `public/`의 `js/config.js`, `data/` 아래 모든 파일, `js/core/`를 가짜 `window`로 읽어 검사하고, 실패하면 0이 아닌 코드로 끝난다.
 
 | 대상 | 검사 |
 | --- | --- |
-| 문제 | `id` 중복과 형식, 과목 일치, 보기 4개(서로 다름), `answer` 0~3, 해설과 `source` 있음 |
+| 장 | 모든 문제와 이론의 장 ID가 `config`에 있음 |
+| 이론 | 절 ID 중복과 형식, 블록 종류, 표의 열 수 일치, `source` 있음 |
+| 문제 | `id` 중복과 형식, 과목·장 일치, `section`이 실제 이론 절, 보기 4개(서로 다름), `answer` 0~3, 해설과 `source` 있음 |
 | 출제·채점 | 과목별 문항 수, 중복 없음, 문제 부족 처리, 안 푼 문제 오답, 41문항 불합격·42문항 합격, 섞은 뒤 정답 유지 |
 | 배포 파일 | `sw.js`의 캐시 목록과 `public/`의 실제 파일이 같음 |
 
-과목별 문제 수와 목표(60·60·60·30)는 알려주기만 하고 실패로 치지 않는다.
+장별 문제 수와 목표(PRD 2절)는 알려주기만 하고 실패로 치지 않는다.
 
-정답이 사실과 맞는지는 이 스크립트가 검사할 수 없다. `source`를 직접 대조해야 한다.
+이론과 정답이 사실과 맞는지는 이 스크립트가 검사할 수 없다. `source`를 직접 대조해야 한다.
