@@ -59,9 +59,9 @@
 
 - [x] `data/theory/safety.js`, `data/questions/safety.js` (장마다 4개)
 
-### 8단계. 운송서비스 (이론 3장 + 문제 20개)
+### 8단계. 운송서비스 (이론 3장 + 문제 20개) (완료)
 
-- [ ] `data/theory/service.js`, `data/questions/service.js`
+- [x] `data/theory/service.js`, `data/questions/service.js`
 
 6~8단계 완료 조건: 모든 절과 문제의 `source`를 열어 대조했다. 8단계를 마치면 70문항 모의고사를 실제로 볼 수 있다.
 
