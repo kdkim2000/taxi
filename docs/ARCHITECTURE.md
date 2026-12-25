@@ -182,7 +182,7 @@ vercel.json                    배포 설정
 
 ### Vercel 배포
 
-GitHub 저장소 `kdkim2000/taxi`를 Vercel에 연결한다. 연결은 Vercel 계정에서 사용자가 한 번 해야 한다.
+GitHub 저장소 `kdkim2000/taxi`가 Vercel에 연결되어 있다. 운영 주소는 https://taxi-five-flame.vercel.app 이다.
 
 `vercel.json`:
 
@@ -203,7 +203,7 @@ GitHub 저장소 `kdkim2000/taxi`를 Vercel에 연결한다. 연결은 Vercel �
 - 빌드 명령과 환경 변수는 없다 ([설정 문서](https://vercel.com/docs/project-configuration/vercel-json))
 - [push할 때마다 배포된다](https://vercel.com/docs/git/vercel-for-github). 운영 브랜치는 [`main`, 없으면 `master`](https://vercel.com/docs/git)다. 현재 저장소는 `main`을 쓴다
 - push가 곧 배포이므로 push 전에 `node scripts/check.js`를 통과시킨다
-- 운영 주소는 누구나 접속할 수 있다고 보고, 개인 정보를 넣지 않는다. 접근 제한 설정은 배포 후 확인한다
+- 운영 주소는 누구나 접속할 수 있다고 보고, 개인 정보를 넣지 않는다. 접근 제한은 없다 (2026-12-25 확인)
 - 무료 요금제(Hobby)는 개인의 비상업 용도에 한한다
 - Vercel CLI를 쓰면 생기는 `.vercel/`은 `.gitignore`에 넣는다
 

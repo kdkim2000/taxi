@@ -26,7 +26,7 @@
 
 ### 배포
 
-`main`에 push하면 Vercel이 `public/`을 배포한다 (Vercel 연결 후). push는 곧 공개이므로 사용자가 승인한 때(docs/PLAN.md의 단계 완료)에 하고, 그 전에 아래 확인을 마친다.
+`main`에 push하면 Vercel이 `public/`을 https://taxi-five-flame.vercel.app 에 배포한다. push는 곧 공개이므로 사용자가 승인한 때(docs/PLAN.md의 단계 완료)에 하고, 그 전에 아래 확인을 마친다.
 
 ### 작업 절차
 
