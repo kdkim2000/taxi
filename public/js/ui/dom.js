@@ -14,13 +14,5 @@
     return node;
   }
 
-  function header(title) {
-    return [
-      el("a", { href: "#/", "class": "back" }, "← 홈"),
-      el("h1", {}, title)
-    ];
-  }
-
   window.App.ui.el = el;
-  window.App.ui.header = header;
 })();

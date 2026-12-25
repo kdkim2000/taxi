@@ -26,10 +26,15 @@ function check(name, fn) {
 }
 
 load("js/config.js");
-for (const file of fs.readdirSync(path.join(pub, "data"))) load("data/" + file);
+for (const file of fs.readdirSync(path.join(pub, "data"), { recursive: true })) {
+  if (file.endsWith(".js")) load("data/" + file.replace(/\\/g, "/"));
+}
 
 const config = window.App.config;
 const questions = window.QUESTIONS || [];
+const theory = window.THEORY || [];
+const chapters = config.subjects.flatMap((s) => s.chapters.map((c) => c.id));
+const sectionIds = new Set(theory.flatMap((t) => t.sections.map((s) => s.id)));
 
 check("시험 기준: 70문항, 70분, 42문항 합격", () => {
   assert.strictEqual(config.subjects.reduce((sum, s) => sum + s.examCount, 0), 70);
@@ -45,6 +50,34 @@ check("지리 암기표: 18개 시·군, 빈 값과 중복 없음", () => {
   for (const h of highways) assert.ok(h.name && h.areas, "빈 값: " + h.name);
 });
 
+check("장 목록: 15개, 과목 ID로 시작", () => {
+  assert.strictEqual(new Set(chapters).size, 15);
+  for (const s of config.subjects) for (const c of s.chapters) assert.match(c.id, new RegExp("^" + s.id + "-\\d$"));
+});
+
+check("이론: 장, 절 id, 블록, 표의 열 수, 출처", () => {
+  const seen = new Set();
+  for (const t of theory) {
+    assert.ok(chapters.includes(t.chapter), t.chapter + ": 없는 장");
+    assert.ok(t.sections.length, t.chapter + ": 절 없음");
+    for (const s of t.sections) {
+      assert.match(s.id, new RegExp("^" + t.chapter + "-[a-z0-9-]+$"), s.id + ": 절 id 형식");
+      assert.ok(!seen.has(s.id), s.id + ": 절 id 중복");
+      seen.add(s.id);
+      assert.ok(s.title && s.blocks.length, s.id + ": 제목·본문");
+      assert.ok(Array.isArray(s.source) && s.source.length, s.id + ": 출처");
+      for (const b of s.blocks) {
+        if (b.type === "p" || b.type === "tip") assert.ok(b.text, s.id + ": 빈 글");
+        else if (b.type === "list") assert.ok(b.items.length && b.items.every(Boolean), s.id + ": 빈 목록");
+        else if (b.type === "table") {
+          assert.ok(b.rows.length, s.id + ": 빈 표");
+          for (const row of b.rows) assert.strictEqual(row.length, b.head.length, s.id + ": 표의 열 수 " + row[0]);
+        } else assert.fail(s.id + ": 모르는 블록 " + b.type);
+      }
+    }
+  }
+});
+
 check("문제 데이터: id, 보기, 정답, 해설, 출처", () => {
   const ids = new Set();
   const subjects = config.subjects.map((s) => s.id);
@@ -57,6 +90,8 @@ check("문제 데이터: id, 보기, 정답, 해설, 출처", () => {
     assert.strictEqual(new Set(q.choices).size, 4, q.id + ": 보기 중복");
     assert.ok(Number.isInteger(q.answer) && q.answer >= 0 && q.answer <= 3, q.id + ": answer");
     assert.ok(q.question && q.explanation && q.source, q.id + ": 문제·해설·출처");
+    assert.ok(q.chapter.startsWith(q.subject + "-") && chapters.includes(q.chapter), q.id + ": 장");
+    assert.ok(sectionIds.has(q.section), q.id + ": 이론 절 없음");
   }
 });
 

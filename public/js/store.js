@@ -1,0 +1,50 @@
+// localStorage는 이 파일에서만 접근한다
+(function () {
+  var App = (window.App = window.App || {});
+  var KEY = "gntaxi.v1";
+  var persistent = true;
+
+  function empty() {
+    return { theme: null, fontScale: 1, lastChapter: null, solved: {}, wrong: [], bookmarks: [], exams: [] };
+  }
+
+  function read() {
+    var data = empty();
+    try {
+      var saved = JSON.parse(window.localStorage.getItem(KEY) || "{}");
+      Object.keys(data).forEach(function (key) {
+        var value = saved[key];
+        if (value === undefined || value === null) return;
+        // 모양이 다른 값(깨진 기록)은 버린다
+        if (data[key] !== null && (typeof value !== typeof data[key] || Array.isArray(value) !== Array.isArray(data[key]))) return;
+        data[key] = value;
+      });
+    } catch (error) {
+      persistent = false;
+    }
+    return data;
+  }
+
+  var state = read();
+
+  function save() {
+    try {
+      window.localStorage.setItem(KEY, JSON.stringify(state));
+    } catch (error) {
+      persistent = false;
+    }
+  }
+
+  function set(key, value) {
+    state[key] = value;
+    save();
+  }
+
+  App.store = {
+    load: function () { return state; },
+    isPersistent: function () { return persistent; },
+    setTheme: function (theme) { set("theme", theme); },
+    setFontScale: function (step) { set("fontScale", step); },
+    setLastChapter: function (id) { set("lastChapter", id); }
+  };
+})();

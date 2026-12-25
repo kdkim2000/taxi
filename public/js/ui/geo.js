@@ -35,7 +35,7 @@
     render: function (root) {
       var el = ui.el;
       var data = window.GEO;
-      var body = el("div");
+      var body = el("div", { "class": "memo" });
 
       function draw(mode) {
         body.replaceChildren(
@@ -62,12 +62,14 @@
       });
 
       draw("none");
-      root.append.apply(root, ui.header("경남 지리 암기").concat(
+      root.append(
+        el("a", { href: "#/theory", "class": "back" }, "이론 목록으로"),
+        el("h1", {}, "경남 지리 암기표"),
         el("p", { "class": "note" }, "공식 출제 목록이 아닌 학습용 정리입니다. 지도를 보며 위치와 함께 외우세요."),
         el("p", { "class": "note" }, "주의: " + data.caution),
         el("div", { "class": "toggles", role: "group", "aria-label": "가리기" }, buttons),
         body
-      ));
+      );
     }
   };
 })();
