@@ -29,6 +29,26 @@
     }, { total: 0, solved: 0, correct: 0 });
   }
 
+  // 진도, 정답률, 마지막 모의고사를 한눈에
+  function tiles(overall) {
+    var exams = App.store.load().exams.filter(function (e) { return e && typeof e.total === "number"; });
+    var last = exams[exams.length - 1];
+    var items = [
+      ["진도", App.progress.percent(overall.solved, overall.total || 1) + "%"],
+      ["정답률", overall.solved ? App.progress.percent(overall.correct, overall.solved) + "%" : "–"],
+      ["최근 모의", last ? last.total + "점" : "–"]
+    ];
+    return el("dl", { "class": "stats" }, items.map(function (item) {
+      return el("div", {}, [el("dt", {}, item[0]), el("dd", {}, item[1])]);
+    }));
+  }
+
+  // 저장한 날짜("2026-12-25")를 기기의 날짜 표기로
+  function day(text) {
+    var date = new Date(String(text) + "T00:00:00");
+    return isNaN(date) ? String(text) : new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium" }).format(date);
+  }
+
   function weakSection(stats) {
     var weak = App.progress.weakChapters(stats, 5, 3);
     var body = weak.length
@@ -58,7 +78,7 @@
           return el("li", { "class": passed ? "pass" : "fail" }, [
             el("p", {}, [
               el("strong", {}, (passed ? "✓ 합격 " : "✕ 불합격 ") + exam.total + "점"),
-              el("span", {}, String(exam.date))
+              el("span", {}, day(exam.date))
             ]),
             el("small", {}, App.config.subjects.map(function (s) {
               return s.short + " " + (exam.bySubject[s.id] || 0) + "/" + s.examCount;
@@ -100,7 +120,7 @@
       var stats = App.progress.chapterStats(window.QUESTIONS || [], App.store.load().solved);
       var overall = add(Object.keys(stats).map(function (id) { return stats[id]; }));
 
-      var reset = el("button", { type: "button" }, "기록 초기화");
+      var reset = el("button", { type: "button", "class": "reset" }, "기록 초기화");
       reset.addEventListener("click", function () {
         if (!window.confirm("푼 문제, 오답노트, 북마크, 모의고사 결과를 모두 지울까요? 되돌릴 수 없습니다.")) return;
         App.store.reset();
@@ -113,6 +133,7 @@
       root.append(
         el("h1", {}, "택시운전자격 필기 준비"),
         continueLink(),
+        tiles(overall),
         el("p", { "class": "note" }, "실제 시험은 " + examTotal + "문항을 " + config.examMinutes + "분 동안 풀고, " + config.passScore + "문항 이상 맞히면 합격입니다."),
         el("h2", {}, "전체 진도"),
         el("div", { "class": "overall" }, [meter(overall.solved, overall.total), el("p", {}, summary(overall))])

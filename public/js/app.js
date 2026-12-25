@@ -34,6 +34,12 @@
     cleanup = route.screen.render(root, parts.slice(1)) || null;
   }
 
+  // 주소의 #은 화면 전환에 쓰므로 건너뛰기는 초점만 옮긴다
+  document.querySelector(".skip").addEventListener("click", function (event) {
+    event.preventDefault();
+    root.focus();
+  });
+
   ui.nav.mount(document.getElementById("top"), document.getElementById("tabs"));
   window.addEventListener("hashchange", show);
   show();

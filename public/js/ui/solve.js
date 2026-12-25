@@ -2,10 +2,10 @@
 (function () {
   var App = window.App;
   var el = App.ui.el;
-  var MARKS = ["①", "②", "③", "④"];
 
   // "이론 보기"를 다녀와도 이어 풀 수 있게 메모리에 둔다. 새로고침하면 사라진다
   var sessions = {};
+  var listOpen = false; // 문제 목록은 접어 둔다
 
   function createSession(questions) {
     var ordered = App.quiz.studyOrder(questions, App.store.load().solved);
@@ -68,7 +68,7 @@
       var attrs = { type: "button", "class": "choice" + state };
       if (answered) attrs["aria-disabled"] = "true";
       var button = el("button", attrs, [
-        el("span", { "class": "mark" }, MARKS[i]),
+        el("span", { "class": "mark" }, String(i + 1)),
         el("span", { "class": "text" }, text),
         tag ? el("strong", {}, tag) : ""
       ]);
@@ -134,20 +134,26 @@
         return button;
       });
 
+      var list = el("details", { "class": "list" }, [
+        el("summary", {}, "문제 목록 (푼 문제 " + solved.length + ", 정답 " + correct + ", 오답 " + (solved.length - correct) + ")"),
+        el("div", { "class": "numbers" }, numbers),
+        el("div", { "class": "shortcuts list" }, [restart, el("a", { href: options.back.href, "class": "button" }, options.back.label)])
+      ]);
+      if (listOpen) list.setAttribute("open", "");
+      list.addEventListener("toggle", function () { listOpen = list.open; });
+
       body.replaceChildren(
         el("div", { "class": "solve-head" }, [
           el("p", {}, (session.index + 1) + " / " + session.items.length + "번 문제"),
           star
         ]),
+        el("progress", { max: session.items.length, value: solved.length, "aria-label": "푼 문제 " + solved.length + "개" }),
         heading,
         unverifiedNote(q),
         el("div", { "class": "choices" }, item.choices.map(function (text, i) { return choiceButton(item, text, i); })),
         el("div", { "aria-live": "polite" }, item.picked === null ? "" : result(item)),
-        el("div", { "class": "stepper" }, [previous, next]),
-        el("h2", {}, "문제 목록"),
-        el("p", { "class": "note" }, "푼 문제 " + solved.length + "개, 정답 " + correct + "개, 오답 " + (solved.length - correct) + "개"),
-        el("div", { "class": "numbers" }, numbers),
-        el("div", { "class": "stepper" }, [restart, el("a", { href: options.back.href, "class": "button" }, options.back.label)])
+        el("div", { "class": "stepper dock" }, [previous, next]),
+        list
       );
 
       var target = focus === "next" && !last ? next : focus === "star" ? star : focus === "question" || focus === "next" ? heading : null;

@@ -79,7 +79,7 @@
         "화면 구성은 일반적인 컴퓨터 시험을 본뜬 것으로, 실제 시험 화면과 다를 수 있습니다."
       ].map(function (text) { return el("li", {}, text); })),
       el("h2", {}, "글자 크기"),
-      el("div", { "class": "shortcuts", role: "group", "aria-label": "글자 크기" }, sizes)
+      el("div", { "class": "segmented", role: "group", "aria-label": "글자 크기" }, sizes)
     );
     if (shortage.length) {
       view.append(el("div", { "class": "tip" }, [
@@ -164,6 +164,7 @@
     function label() { scale.textContent = "글자 " + App.ui.nav.sizes[App.ui.nav.getScale() - 1]; }
     label();
 
+    var bar = el("progress", { max: exam.items.length, value: 0, "aria-label": "푼 문항" });
     var head = el("div", { "class": "exam-head" }, [
       subjectName,
       el("p", { "class": "exam-time" }, ["남은 시간 ", exam.time]),
@@ -173,7 +174,8 @@
         view.replaceChildren();
         window.scrollTo(0, 0);
         showGuide();
-      })])
+      })]),
+      bar
     ]);
     var question = el("div", { "class": "exam-question" });
     var sheet = el("div", { "class": "sheet" });
@@ -224,10 +226,11 @@
       body.className = "exam subject-" + subject.id + (exam.sheetOpen ? " sheet-open" : "");
       subjectName.textContent = subject.name;
       count.textContent = "안 푼 문항 " + unanswered() + " / " + exam.items.length;
+      bar.value = exam.items.length - unanswered();
 
       var choices = item.choices.map(function (text, i) {
         return button([
-          el("span", { "class": "mark" }, MARKS[i]),
+          el("span", { "class": "mark" }, String(i + 1)),
           el("span", { "class": "text" }, text),
           picked === i ? el("strong", {}, "✓ 선택") : ""
         ], { "class": "choice", "aria-pressed": String(picked === i) }, function () { pick(i); });
@@ -242,7 +245,7 @@
         el("div", { "class": "solve-head" }, el("p", {}, (exam.index + 1) + " / " + exam.items.length + "번 문제")),
         el("h1", { "class": "question", tabindex: "-1" }, item.question),
         el("div", { "class": "choices" }, choices),
-        el("div", { "class": "stepper" }, [
+        el("div", { "class": "stepper dock" }, [
           previous,
           next,
           button("답안 표기란", { "class": "sheet-toggle" }, toggleSheet),
@@ -263,6 +266,7 @@
       var scrolled = sheet.scrollTop;
       sheet.replaceChildren(
         el("h2", {}, "답안 표기란"),
+        el("p", { "class": "legend" }, [el("span", { "class": "done" }, "푼 문제"), el("span", {}, "안 푼 문제")]),
         el("div", { "class": "numbers" }, numbers),
         el("div", { "class": "pager" }, [
           button("문제로 돌아가기", { "class": "sheet-close" }, toggleSheet),

@@ -67,7 +67,7 @@
         el("h1", {}, "경남 지리 암기표"),
         el("p", { "class": "note" }, "공식 출제 목록이 아닌 학습용 정리입니다. 지도를 보며 위치와 함께 외우세요."),
         el("p", { "class": "note" }, "주의: " + data.caution),
-        el("div", { "class": "toggles", role: "group", "aria-label": "가리기" }, buttons),
+        el("div", { "class": "toggles segmented", role: "group", "aria-label": "가리기" }, buttons),
         body
       );
     }
