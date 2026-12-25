@@ -55,9 +55,9 @@
 - [x] 근거 확보: 국가법령정보센터
 - [x] `data/theory/law.js`, `data/questions/law.js` (장마다 5개)
 
-### 7단계. 안전운행 (이론 5장 + 문제 20개)
+### 7단계. 안전운행 (이론 5장 + 문제 20개) (완료)
 
-- [ ] `data/theory/safety.js`, `data/questions/safety.js` (장마다 4개)
+- [x] `data/theory/safety.js`, `data/questions/safety.js` (장마다 4개)
 
 ### 8단계. 운송서비스 (이론 3장 + 문제 20개)
 
