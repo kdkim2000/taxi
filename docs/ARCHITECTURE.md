@@ -53,6 +53,7 @@ public/                        배포되는 것은 이 폴더뿐
     law.js  safety.js  service.js  geo.js
 scripts/
   check.js                     개발용 검사
+  serve.js                     로컬 확인용 서버
 docs/                          문서
 vercel.json                    배포 설정
 ```

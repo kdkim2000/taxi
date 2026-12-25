@@ -22,7 +22,7 @@
 
 ### 실행
 
-`public/index.html`을 브라우저로 연다. 설치와 빌드 과정은 없다. `file://`에서 동작해야 하므로 `fetch`와 ES 모듈을 쓰지 않는다.
+`node scripts/serve.js`를 실행해 http://localhost:8080 을 열거나(휴대폰은 `--lan`), `public/index.html`을 브라우저로 연다. 설치와 빌드 과정은 없다. `file://`에서 동작해야 하므로 `fetch`와 ES 모듈을 쓰지 않는다.
 
 ### 배포
 
