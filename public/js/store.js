@@ -45,6 +45,16 @@
     isPersistent: function () { return persistent; },
     setTheme: function (theme) { set("theme", theme); },
     setFontScale: function (step) { set("fontScale", step); },
-    setLastChapter: function (id) { set("lastChapter", id); }
+    setLastChapter: function (id) { set("lastChapter", id); },
+    // 마지막 결과를 남기고, 틀리면 오답에 넣고 맞히면 뺀다
+    recordAnswer: function (id, correct) {
+      state.solved[id] = correct;
+      var others = state.wrong.filter(function (x) { return x !== id; });
+      set("wrong", correct ? others : others.concat(id));
+    },
+    toggleBookmark: function (id) {
+      var others = state.bookmarks.filter(function (x) { return x !== id; });
+      set("bookmarks", others.length === state.bookmarks.length ? others.concat(id) : others);
+    }
   };
 })();

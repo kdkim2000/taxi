@@ -8,6 +8,8 @@
   --line: #cfd4d0;
   --link: #0b4f9c;
   --tip: #fff4cf;
+  --right: #146c43;
+  --bad: #b3261e;
   --law: #0b4f9c;
   --safety: #f2b705;
   --service: #7a4a21;
@@ -24,6 +26,8 @@
     --line: #3a4245;
     --link: #8cc0ff;
     --tip: #3b3213;
+    --right: #6fd3a0;
+    --bad: #ff9d94;
   }
 }
 
@@ -36,6 +40,8 @@
   --line: #3a4245;
   --link: #8cc0ff;
   --tip: #3b3213;
+  --right: #6fd3a0;
+  --bad: #ff9d94;
 }
 
 /* 과목 색: --sign 바탕, --on-sign 글자 */
@@ -244,6 +250,30 @@ summary { min-height: 2.75rem; display: list-item; padding: 0.625rem 0; cursor: 
 .tip { background: var(--tip); padding: 0.75rem 0.875rem; border-radius: 0.375rem; }
 
 .pager { display: grid; gap: 0.75rem; margin: 2rem 0 1rem; }
+
+/* 문제 풀이 */
+.solve-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.solve-head p { margin: 0; font-variant-numeric: tabular-nums; color: var(--muted); }
+.question { margin-top: 0.75rem; font-size: 1.25rem; line-height: 1.5; }
+.question:focus:not(:focus-visible) { outline: none; }
+.choices { display: grid; gap: 0.625rem; }
+.choice { justify-content: flex-start; gap: 0.625rem; min-height: 3.25rem; padding: 0.625rem 0.875rem; text-align: left; }
+.choice .text { flex: 1; }
+.choice[aria-disabled="true"] { cursor: default; }
+.choice.right { border-color: var(--right); border-width: 3px; }
+.choice.wrong { border-color: var(--bad); border-width: 3px; }
+.choice.right strong { color: var(--right); }
+.choice.wrong strong { color: var(--bad); }
+.result { margin-top: 1rem; padding: 0.25rem 0.875rem; border-left: 0.375rem solid var(--right); background: var(--surface); }
+.result.wrong { border-left-color: var(--bad); }
+.result-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.stepper { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 1rem 0; }
+button:disabled { opacity: 0.4; cursor: default; }
+.numbers { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr)); gap: 0.5rem; }
+.number { padding: 0; gap: 0.125rem; font-variant-numeric: tabular-nums; }
+.number.right { border-color: var(--right); color: var(--right); }
+.number.wrong { border-color: var(--bad); color: var(--bad); }
+.number[aria-current] { background: var(--text); border-color: var(--text); color: var(--surface); }
 
 /* 표 */
 table { width: 100%; border-collapse: collapse; background: var(--surface); line-height: 1.55; }

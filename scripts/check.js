@@ -26,8 +26,11 @@ function check(name, fn) {
 }
 
 load("js/config.js");
-for (const file of fs.readdirSync(path.join(pub, "data"), { recursive: true })) {
-  if (file.endsWith(".js")) load("data/" + file.replace(/\\/g, "/"));
+for (const file of fs.readdirSync(path.join(pub, "js/core"))) load("js/core/" + file);
+// 문제 파일은 이론을 읽으므로 index.html처럼 이론을 먼저 부른다
+load("data/geo.js");
+for (const folder of ["data/theory", "data/questions"]) {
+  for (const file of fs.readdirSync(path.join(pub, folder))) load(folder + "/" + file);
 }
 
 const config = window.App.config;
@@ -93,6 +96,22 @@ check("문제 데이터: id, 보기, 정답, 해설, 출처", () => {
     assert.ok(q.chapter.startsWith(q.subject + "-") && chapters.includes(q.chapter), q.id + ": 장");
     assert.ok(sectionIds.has(q.section), q.id + ": 이론 절 없음");
   }
+});
+
+check("섞기와 순서: 정답 유지, 안 푼 문제 먼저, 원본 유지", () => {
+  const { shuffle, shuffleChoices, studyOrder } = window.App.quiz;
+  const list = [1, 2, 3, 4, 5];
+  assert.deepStrictEqual(shuffle(list).sort(), list);
+  const q = { id: "a", choices: ["가", "나", "다", "라"], answer: 2 };
+  for (let i = 0; i < 100; i++) {
+    const mixed = shuffleChoices(q);
+    assert.strictEqual(mixed.choices[mixed.answer], "다");
+    assert.strictEqual(new Set(mixed.choices).size, 4);
+  }
+  assert.deepStrictEqual(q.choices, ["가", "나", "다", "라"]);
+  const ordered = studyOrder([{ id: "a" }, { id: "b" }, { id: "c" }], { a: false });
+  assert.strictEqual(ordered.length, 3);
+  assert.strictEqual(ordered[2].id, "a");
 });
 
 check("index.html이 부르는 파일이 모두 있음", () => {

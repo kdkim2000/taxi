@@ -22,7 +22,7 @@
     "": { tab: "home", screen: ui.home },
     theory: { tab: "theory", screen: ui.theory },
     geo: { tab: "theory", screen: ui.geo },
-    quiz: { tab: "quiz", screen: soon("문제풀기", "장별 문제풀기는 준비 중입니다. 먼저 이론을 읽어 두세요.") },
+    quiz: { tab: "quiz", screen: ui.quiz },
     exam: { tab: "exam", screen: soon("모의고사", "실전 모의고사는 준비 중입니다. 먼저 이론을 읽어 두세요.") }
   };
 

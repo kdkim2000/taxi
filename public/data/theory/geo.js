@@ -1,9 +1,6 @@
 // 지리(경남) 이론. 2026-12-25에 자료와 대조
 window.THEORY = window.THEORY || [];
 (function () {
-  var GUIDE = "docs/경남 택시운전자격 취득 가이드.md";
-  var HERITAGE = "https://www.heritage.go.kr/heri/cul/culSelectRegionList.do?s_ctcd=38&ccbaLcto=45&pageNo=1_1_3_1";
-
   window.THEORY.push({
     chapter: "geo-1",
     sections: [
@@ -22,11 +19,11 @@ window.THEORY = window.THEORY || [];
           { type: "tip", text: "도청과 경찰청은 의창구, 교육청과 법원은 성산구입니다. 창원지방법원의 지원은 마산·진주·통영·밀양·거창에 있습니다." }
         ],
         source: [
+          "https://www.gyeongnam.go.kr/index.gyeong",
           "https://www.gnpolice.go.kr/gnpolice/page.do?MENU_ID=IT0402",
-          "https://www.gne.go.kr/www/office/map.jsp",
-          "https://www.scourt.go.kr/portal/info/location/LocationListAction.work",
-          "https://www.gyeongnam.go.kr/",
-          GUIDE
+          "https://www.gne.go.kr/www/office/direction/map.jsp",
+          "https://www.scourt.go.kr/region/location/RegionLocationListAction.work?pageIndex=10",
+          "https://www.scourt.go.kr/region/location/RegionLocationListAction.work?pageIndex=11"
         ]
       },
       {
@@ -45,11 +42,15 @@ window.THEORY = window.THEORY || [];
           { type: "tip", text: "김해국제공항은 이름과 달리 김해시가 아니라 부산광역시 강서구에 있습니다." }
         ],
         source: [
-          "https://www.molit.go.kr/USR/policyTarget/dtl.jsp?idx=246",
-          "https://news.mtn.co.kr/news-detail/2023081111145662951",
-          "https://kpinews.kr/newsView/1065575865214946",
-          "https://www.airport.co.kr/gimhae/cms/frCon/index.do?MENU_ID=210",
-          "https://www.molit.go.kr/broa/USR/WPGE0201/m_37211/DTL.jsp"
+          "https://ko.wikipedia.org/wiki/창원중앙역",
+          "https://ko.wikipedia.org/wiki/창원역",
+          "https://ko.wikipedia.org/wiki/마산역",
+          "https://ko.wikipedia.org/wiki/진주역",
+          "https://ko.wikipedia.org/wiki/밀양역",
+          "https://ko.wikipedia.org/wiki/진영역",
+          "https://ko.wikipedia.org/wiki/물금역",
+          "https://www.molit.go.kr/broa/USR/WPGE0201/m_22631/DTL.jsp",
+          "https://www.airport.co.kr/gimhae/cms/frCon/index.do?MENU_ID=210"
         ]
       },
       {
@@ -59,7 +60,7 @@ window.THEORY = window.THEORY || [];
           { type: "p", text: "시·군별 공식 목록을 찾지 못해 백과사전과 보도를 기준으로 정리했습니다. 지도에서 한 번 더 확인하세요." },
           { type: "table", head: ["노선", "지나는 시·군"], rows: [
             ["남해선", "하동, 사천, 진주, 함안, 창원, 김해"],
-            ["통영대전선", "통영, 고성, 진주, 산청, 함양"],
+            ["통영대전선", "통영, 고성, 사천, 진주, 산청, 함양"],
             ["중부내륙선", "창원, 함안, 창녕"],
             ["광주대구선", "함양, 거창, 합천"],
             ["함양울산선", "함양, 거창, 합천, 의령, 창녕, 밀양, 양산"],
@@ -72,11 +73,12 @@ window.THEORY = window.THEORY || [];
           "https://ko.wikipedia.org/wiki/남해고속도로",
           "https://ko.wikipedia.org/wiki/통영대전고속도로",
           "https://ko.wikipedia.org/wiki/중부내륙고속도로",
-          "https://en.wikipedia.org/wiki/Gwangju–Daegu_Expressway",
+          "https://ko.wikipedia.org/wiki/광주대구고속도로",
           "https://ko.wikipedia.org/wiki/함양울산고속도로",
           "https://ko.wikipedia.org/wiki/경부고속도로",
           "https://ko.wikipedia.org/wiki/중앙고속도로",
-          "https://daily.hankooki.com/news/articleView.html?idxno=1430945"
+          "https://daily.hankooki.com/news/articleView.html?idxno=1430945",
+          "https://www.etoday.co.kr/news/view/2654447"
         ]
       }
     ]
@@ -99,10 +101,12 @@ window.THEORY = window.THEORY || [];
           ] }
         ],
         source: [
+          "https://ko.wikipedia.org/wiki/통도사",
+          "https://ko.wikipedia.org/wiki/합천_해인사_장경판전",
           "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=1113800470000&pageNo=1_1_2_0",
-          "https://digital.khs.go.kr/heri/heriDetail.do?ctptUid=13898859666663200082&ctptNo=1113802900000",
-          "https://www.heritage.go.kr/",
-          GUIDE
+          "https://ko.wikipedia.org/wiki/표충사_(밀양시)",
+          "https://ko.wikipedia.org/wiki/보리암_(남해군)",
+          "https://ko.wikipedia.org/wiki/내원사_(양산시)"
         ]
       },
       {
@@ -122,12 +126,15 @@ window.THEORY = window.THEORY || [];
           { type: "tip", text: "촉석루는 진주, 영남루는 밀양입니다. 둘 다 강가의 누각이라 바꿔 내기 좋습니다." }
         ],
         source: [
-          HERITAGE,
+          "https://ko.wikipedia.org/wiki/촉석루",
           "https://eum.go.kr/web/gs/gv/gvGosiDet.jsp?pageNo=51&seq=646149",
-          "https://m.khs.go.kr/",
+          "https://ko.wikipedia.org/wiki/밀양_영남루",
+          "https://ko.wikipedia.org/wiki/통영_세병관",
+          "https://ko.wikipedia.org/wiki/제승당",
+          "https://ko.wikipedia.org/wiki/김해_수로왕릉",
           "https://www.khs.go.kr/gosi/selectGosiView.do?id=966",
-          "https://315.mpva.go.kr/315/index.do",
-          GUIDE
+          "https://ko.wikipedia.org/wiki/충익사",
+          "https://315.mpva.go.kr/315/index.do"
         ]
       },
       {
@@ -143,10 +150,9 @@ window.THEORY = window.THEORY || [];
           ] }
         ],
         source: [
-          "https://www.haman.go.kr/02648/02668/03002.web",
+          "https://ko.wikipedia.org/wiki/가야고분군",
           "https://digital.khs.go.kr/heri/heriDetail.do?ctptUid=13898859678945301121&ctptNo=1333805140000",
-          "https://www.gnu.ac.kr/museum/cm/cntnts/cntntsView.do?mi=8248&cntntsId=4342",
-          "https://www.goseong.go.kr/tour/"
+          "https://www.gnu.ac.kr/museum/cm/cntnts/cntntsView.do?mi=8248&cntntsId=4342"
         ]
       }
     ]
@@ -169,16 +175,19 @@ window.THEORY = window.THEORY || [];
             ["합천호", "합천군"],
             ["지리산", "산청, 함양, 하동"]
           ] },
-          { type: "tip", text: "지리산은 한 곳이 아니라 산청·함양·하동에 걸쳐 있습니다(전남 구례, 전북 남원 포함)." }
+          { type: "tip", text: "지리산은 한 곳이 아니라 산청·함양·하동에 걸쳐 있습니다(전라도 지역에도 걸칩니다)." }
         ],
         source: [
-          "https://www.changwon.go.kr/cwportal/depart/11062/12459/12908.web",
-          "https://www.cng.go.kr/tour/sites/00002296.web",
-          "https://encykorea.aks.ac.kr/Article/E0054158",
+          "https://ko.wikipedia.org/wiki/주남저수지",
+          "https://www.khan.co.kr/article/202604031036001/",
+          "https://ko.wikipedia.org/wiki/우포늪",
+          "https://ko.wikipedia.org/wiki/화왕산",
+          "https://encykorea.aks.ac.kr/Article/E0020404",
+          "https://www.goseong.go.kr/tour/index.goseong?menuCd=DOM_000000201011001000",
           "https://encykorea.aks.ac.kr/Article/E0062194",
           "https://encykorea.aks.ac.kr/Article/E0069829",
-          "https://encykorea.aks.ac.kr/Article/E0020404",
-          GUIDE
+          "https://ko.wikipedia.org/wiki/합천호",
+          "https://encykorea.aks.ac.kr/Article/E0054158"
         ]
       },
       {
@@ -203,12 +212,23 @@ window.THEORY = window.THEORY || [];
           ] }
         ],
         source: [
-          "https://korean.visitkorea.or.kr/",
-          "https://www.gimhae.go.kr/06048/06558.web",
+          "https://ko.wikipedia.org/wiki/동피랑_마을",
+          "https://ko.wikipedia.org/wiki/통영_케이블카",
+          "https://ko.wikipedia.org/wiki/외도_보타니아",
+          "https://ko.wikipedia.org/wiki/거제도_포로수용소",
+          "https://ko.wikipedia.org/wiki/국립김해박물관",
+          "https://ko.wikipedia.org/wiki/봉하마을",
+          "https://ko.wikipedia.org/wiki/국립진주박물관",
+          "https://ko.wikipedia.org/wiki/부곡온천",
+          "https://www.gngsctf.or.kr/danghangpo?link=success&cpath=%2Ftour",
+          "https://ko.wikipedia.org/wiki/남해_독일마을",
+          "https://ko.wikipedia.org/wiki/화개면",
+          "https://ko.wikipedia.org/wiki/최참판댁",
           "https://sancheong.go.kr/tour/selectTourView.do?ctgryNo=&key=2451&tourNo=166",
+          "https://ko.wikipedia.org/wiki/거가대교",
+          "https://ko.wikipedia.org/wiki/남해대교",
           "https://www.namhae.go.kr/tour/00007/00951.web?amode=view&idx=12&category=T0103",
-          "https://www.khan.co.kr/article/200305131604421",
-          GUIDE
+          "https://www.khan.co.kr/article/200305131604421"
         ]
       },
       {

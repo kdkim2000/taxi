@@ -36,10 +36,14 @@
     });
   }
 
+  function isWiki(source) { return source.indexOf("wikipedia.org/") >= 0; }
+
   function sourceNode(source) {
     if (!/^https?:\/\//.test(source)) return el("li", {}, "학습용 정리 자료");
-    var host = source.replace(/^https?:\/\/(www\.)?/, "").split("/")[0];
-    return el("li", {}, el("a", { href: source, target: "_blank", rel: "noopener" }, host));
+    var label = isWiki(source)
+      ? "위키백과: " + decodeURIComponent(source.split("/wiki/")[1]).replace(/_/g, " ")
+      : source.replace(/^https?:\/\/(www\.)?/, "").split("/")[0];
+    return el("li", {}, el("a", { href: source, target: "_blank", rel: "noopener" }, label));
   }
 
   function block(item) {
@@ -82,6 +86,7 @@
       return el("section", { id: section.id, "class": "lesson" }, [
         el("h2", {}, section.title)
       ].concat(section.blocks.map(block), [
+        section.source.some(isWiki) ? el("p", { "class": "note" }, "일부 내용은 위키백과를 기준으로 정리했습니다.") : "",
         el("details", { "class": "sources" }, [el("summary", {}, "출처"), el("ul", {}, section.source.map(sourceNode))])
       ]));
     });
@@ -89,8 +94,9 @@
     var previous = all[index - 1];
     var next = all[index + 1];
     var pager = el("nav", { "class": "pager", "aria-label": "장 이동" }, [
+      App.ui.quiz.questionsOf(chapterId).length ? el("a", { href: "#/quiz/" + chapterId, "class": "button primary" }, "이 장 문제 풀기") : "",
       previous ? el("a", { href: "#/theory/" + previous.chapter.id, "class": "button" }, "이전 장: " + previous.chapter.title) : "",
-      next ? el("a", { href: "#/theory/" + next.chapter.id, "class": "button primary" }, "다음 장: " + next.chapter.title) : "",
+      next ? el("a", { href: "#/theory/" + next.chapter.id, "class": "button" }, "다음 장: " + next.chapter.title) : "",
       el("a", { href: "#/theory", "class": "button" }, "이론 목록")
     ]);
 
