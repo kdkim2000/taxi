@@ -38,8 +38,8 @@
 
 ### 4단계. 오답노트, 북마크, 진도·취약 장
 
-- [ ] `#/wrong`, `#/bookmarks`
-- [ ] `core/progress.js`, 홈 화면, 기록 초기화
+- [x] `#/wrong`, `#/bookmarks`
+- [x] `core/progress.js`, 홈 화면, 기록 초기화
 
 완료 조건: 틀린 문제가 쌓이고 맞히면 빠지며, 홈에 장별 진도와 취약 장이 보인다.
 

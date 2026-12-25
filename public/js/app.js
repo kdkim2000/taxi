@@ -23,6 +23,8 @@
     theory: { tab: "theory", screen: ui.theory },
     geo: { tab: "theory", screen: ui.geo },
     quiz: { tab: "quiz", screen: ui.quiz },
+    wrong: { tab: "quiz", screen: ui.wrong },
+    bookmarks: { tab: "quiz", screen: ui.bookmarks },
     exam: { tab: "exam", screen: soon("모의고사", "실전 모의고사는 준비 중입니다. 먼저 이론을 읽어 두세요.") }
   };
 

@@ -14,24 +14,94 @@
     ]);
   }
 
+  function meter(done, total) {
+    return el("progress", { max: total || 1, value: done, "aria-label": total + "문제 중 " + done + "문제 풂" });
+  }
+
+  function summary(item) {
+    return item.solved + " / " + item.total + "문제 풂" +
+      (item.solved ? ", 정답률 " + App.progress.percent(item.correct, item.solved) + "%" : "");
+  }
+
+  function add(items) {
+    return items.reduce(function (sum, item) {
+      return { total: sum.total + item.total, solved: sum.solved + item.solved, correct: sum.correct + item.correct };
+    }, { total: 0, solved: 0, correct: 0 });
+  }
+
+  function weakSection(stats) {
+    var weak = App.progress.weakChapters(stats, 5, 3);
+    var body = weak.length
+      ? el("ul", { "class": "weak" }, weak.map(function (id) {
+          var found = App.ui.quiz.findChapter(id);
+          var name = found.subject.name + " " + found.number + "장 " + found.chapter.title;
+          return el("li", { "class": "subject-" + found.subject.id }, [
+            el("p", {}, [el("strong", {}, name), el("small", {}, "정답률 " + App.progress.percent(stats[id].correct, stats[id].solved) + "%")]),
+            el("div", { "class": "shortcuts" }, [
+              el("a", { href: "#/theory/" + id, "class": "button" }, "이론 보기"),
+              el("a", { href: "#/quiz/" + id, "class": "button" }, "문제 풀기")
+            ])
+          ]);
+        }))
+      : el("p", { "class": "note" }, "한 장에서 5문제 이상 풀고 틀린 문제가 있으면 여기에 나옵니다.");
+    return [el("h2", {}, "취약 장"), body];
+  }
+
+  function subjectRow(subject, stats, ready) {
+    var chapters = subject.chapters.filter(function (c) { return stats[c.id]; });
+    var total = add(chapters.map(function (c) { return stats[c.id]; }));
+    var head = el("a", { href: chapters.length ? "#/quiz" : "#/theory" }, [
+      el("span", {}, subject.name),
+      el("small", {}, "시험 " + subject.examCount + "문항, " + (chapters.length ? summary(total) : ready ? "이론 " + ready + "개 장" : "준비 중"))
+    ]);
+    if (!chapters.length) return el("li", { "class": "subject-" + subject.id }, head);
+
+    var details = el("details", { "class": "chapter-progress" }, [
+      el("summary", {}, "장별 진도"),
+      el("ul", {}, chapters.map(function (chapter) {
+        return el("li", {}, el("a", { href: "#/quiz/" + chapter.id }, [
+          el("span", {}, chapter.title),
+          meter(stats[chapter.id].solved, stats[chapter.id].total),
+          el("small", {}, summary(stats[chapter.id]))
+        ]));
+      }))
+    ]);
+    if (total.solved) details.setAttribute("open", "");
+    return el("li", { "class": "subject-" + subject.id }, [head, details]);
+  }
+
   App.ui.home = {
     render: function (root) {
       var config = App.config;
-      var total = config.subjects.reduce(function (sum, s) { return sum + s.examCount; }, 0);
+      var examTotal = config.subjects.reduce(function (sum, s) { return sum + s.examCount; }, 0);
       var available = App.ui.theory.availableChapters();
+      var stats = App.progress.chapterStats(window.QUESTIONS || [], App.store.load().solved);
+      var overall = add(Object.keys(stats).map(function (id) { return stats[id]; }));
+
+      var reset = el("button", { type: "button" }, "기록 초기화");
+      reset.addEventListener("click", function () {
+        if (!window.confirm("푼 문제, 오답노트, 북마크를 모두 지울까요? 되돌릴 수 없습니다.")) return;
+        App.store.reset();
+        App.ui.solve.discard("");
+        root.replaceChildren();
+        App.ui.home.render(root);
+      });
 
       root.append(
         el("h1", {}, "택시운전자격 필기 준비"),
         continueLink(),
-        el("p", { "class": "note" }, "실제 시험은 " + total + "문항을 " + config.examMinutes + "분 동안 풀고, " + config.passScore + "문항 이상 맞히면 합격입니다."),
+        el("p", { "class": "note" }, "실제 시험은 " + examTotal + "문항을 " + config.examMinutes + "분 동안 풀고, " + config.passScore + "문항 이상 맞히면 합격입니다."),
+        el("h2", {}, "전체 진도"),
+        el("div", { "class": "overall" }, [meter(overall.solved, overall.total), el("p", {}, summary(overall))])
+      );
+      root.append.apply(root, weakSection(stats));
+      root.append(
         el("h2", {}, "시험 과목"),
         el("ul", { "class": "subjects" }, config.subjects.map(function (subject) {
           var ready = available.filter(function (item) { return item.subject.id === subject.id; }).length;
-          return el("li", { "class": "subject-" + subject.id }, el("a", { href: "#/theory" }, [
-            el("span", {}, subject.name),
-            el("small", {}, "시험 " + subject.examCount + "문항, " + (ready ? "이론 " + ready + "개 장" : "준비 중"))
-          ]));
-        }))
+          return subjectRow(subject, stats, ready);
+        })),
+        reset
       );
       if (!App.store.isPersistent()) {
         root.append(el("p", { "class": "tip" }, "이 브라우저에서는 기록을 저장할 수 없습니다. 창을 닫으면 설정과 기록이 사라집니다."));

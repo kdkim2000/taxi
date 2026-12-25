@@ -52,6 +52,14 @@
       var others = state.wrong.filter(function (x) { return x !== id; });
       set("wrong", correct ? others : others.concat(id));
     },
+    // 화면 설정은 남기고 학습 기록만 지운다
+    reset: function () {
+      var fresh = empty();
+      fresh.theme = state.theme;
+      fresh.fontScale = state.fontScale;
+      state = fresh;
+      save();
+    },
     toggleBookmark: function (id) {
       var others = state.bookmarks.filter(function (x) { return x !== id; });
       set("bookmarks", others.length === state.bookmarks.length ? others.concat(id) : others);

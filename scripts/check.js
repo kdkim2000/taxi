@@ -114,6 +114,22 @@ check("섞기와 순서: 정답 유지, 안 푼 문제 먼저, 원본 유지", (
   assert.strictEqual(ordered[2].id, "a");
 });
 
+check("진도: 장별 집계, 취약 장", () => {
+  const { chapterStats, weakChapters, percent } = window.App.progress;
+  const list = [];
+  for (const chapter of ["a", "b", "c", "d"]) for (let i = 0; i < 6; i++) list.push({ id: chapter + i, chapter });
+  const solved = { gone: false };
+  for (let i = 0; i < 5; i++) solved["a" + i] = i < 3; // 60%
+  for (let i = 0; i < 5; i++) solved["b" + i] = i < 1; // 20%
+  for (let i = 0; i < 4; i++) solved["c" + i] = false; // 4문제만 풂
+  for (let i = 0; i < 6; i++) solved["d" + i] = true; // 모두 정답
+  const stats = chapterStats(list, solved);
+  assert.deepStrictEqual({ ...stats.a }, { total: 6, solved: 5, correct: 3 });
+  assert.deepStrictEqual([...weakChapters(stats, 5, 3)], ["b", "a"]);
+  assert.strictEqual(percent(0, 0), 0);
+  assert.strictEqual(percent(2, 3), 67);
+});
+
 check("index.html이 부르는 파일이 모두 있음", () => {
   const html = read(path.join(pub, "index.html"));
   const refs = [...html.matchAll(/(?:src|href)="(?!data:|#|https?:)([^"]+)"/g)].map((m) => m[1]);

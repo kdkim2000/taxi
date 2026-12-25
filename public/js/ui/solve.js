@@ -1,4 +1,4 @@
-// 문제 풀이 화면 (장별. 4단계에서 오답노트와 북마크도 함께 쓴다)
+// 문제 풀이 화면 (장별, 오답노트, 북마크가 함께 쓴다)
 (function () {
   var App = window.App;
   var el = App.ui.el;
@@ -25,9 +25,9 @@
       : { id: "wrong", mark: "✕", label: "오답" };
   }
 
-  // options: { key, title, subjectId, questions }
+  // options: { key, subjectId, questions: 문제 목록을 돌려주는 함수, back: { href, label } }
   function render(root, options) {
-    if (!sessions[options.key]) sessions[options.key] = createSession(options.questions);
+    if (!sessions[options.key]) sessions[options.key] = createSession(options.questions());
     var session = sessions[options.key];
     var body = el("div", { "class": "solve subject-" + options.subjectId });
     root.append(body);
@@ -103,7 +103,13 @@
 
       var restart = el("button", { type: "button" }, "처음부터 다시 풀기");
       restart.addEventListener("click", function () {
-        sessions[options.key] = session = createSession(options.questions);
+        var questions = options.questions();
+        if (!questions.length) {
+          delete sessions[options.key];
+          location.hash = options.back.href;
+          return;
+        }
+        sessions[options.key] = session = createSession(questions);
         draw("question");
       });
 
@@ -130,7 +136,7 @@
         el("h2", {}, "문제 목록"),
         el("p", { "class": "note" }, "푼 문제 " + solved.length + "개, 정답 " + correct + "개, 오답 " + (solved.length - correct) + "개"),
         el("div", { "class": "numbers" }, numbers),
-        el("div", { "class": "stepper" }, [restart, el("a", { href: "#/quiz", "class": "button" }, "장 목록")])
+        el("div", { "class": "stepper" }, [restart, el("a", { href: options.back.href, "class": "button" }, options.back.label)])
       );
 
       var target = focus === "next" && !last ? next : focus === "star" ? star : focus === "question" || focus === "next" ? heading : null;
@@ -149,5 +155,13 @@
     return function () { document.removeEventListener("keydown", onKey); };
   }
 
-  App.ui.solve = { render: render };
+  App.ui.solve = {
+    render: render,
+    has: function (key) { return Object.prototype.hasOwnProperty.call(sessions, key); },
+    discard: function (prefix) {
+      Object.keys(sessions).forEach(function (key) {
+        if (key.indexOf(prefix) === 0) delete sessions[key];
+      });
+    }
+  };
 })();
