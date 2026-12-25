@@ -47,6 +47,28 @@
     return [el("h2", {}, "취약 장"), body];
   }
 
+  function examSection() {
+    // 모양이 다른 기록은 건너뛰고, 최신을 위에 둔다
+    var exams = App.store.load().exams.filter(function (e) {
+      return e && typeof e.total === "number" && e.bySubject;
+    }).reverse();
+    var body = exams.length
+      ? el("ul", { "class": "exams" }, exams.map(function (exam) {
+          var passed = exam.total >= App.config.passScore;
+          return el("li", { "class": passed ? "pass" : "fail" }, [
+            el("p", {}, [
+              el("strong", {}, (passed ? "✓ 합격 " : "✕ 불합격 ") + exam.total + "점"),
+              el("span", {}, String(exam.date))
+            ]),
+            el("small", {}, App.config.subjects.map(function (s) {
+              return s.short + " " + (exam.bySubject[s.id] || 0) + "/" + s.examCount;
+            }).join(", "))
+          ]);
+        }))
+      : el("p", { "class": "note" }, "모의고사를 제출하면 결과가 여기에 남습니다.");
+    return [el("h2", {}, "최근 모의고사 결과"), body];
+  }
+
   function subjectRow(subject, stats, ready) {
     var chapters = subject.chapters.filter(function (c) { return stats[c.id]; });
     var total = add(chapters.map(function (c) { return stats[c.id]; }));
@@ -80,9 +102,10 @@
 
       var reset = el("button", { type: "button" }, "기록 초기화");
       reset.addEventListener("click", function () {
-        if (!window.confirm("푼 문제, 오답노트, 북마크를 모두 지울까요? 되돌릴 수 없습니다.")) return;
+        if (!window.confirm("푼 문제, 오답노트, 북마크, 모의고사 결과를 모두 지울까요? 되돌릴 수 없습니다.")) return;
         App.store.reset();
         App.ui.solve.discard("");
+        App.ui.exam.discard();
         root.replaceChildren();
         App.ui.home.render(root);
       });
@@ -95,6 +118,7 @@
         el("div", { "class": "overall" }, [meter(overall.solved, overall.total), el("p", {}, summary(overall))])
       );
       root.append.apply(root, weakSection(stats));
+      root.append.apply(root, examSection());
       root.append(
         el("h2", {}, "시험 과목"),
         el("ul", { "class": "subjects" }, config.subjects.map(function (subject) {

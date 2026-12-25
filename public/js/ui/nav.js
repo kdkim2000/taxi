@@ -12,6 +12,8 @@
   ];
   var sizes = ["보통", "크게", "아주 크게"];
   var links = {};
+  var sizeButton;
+  var themeButton;
 
   function isDark() {
     var theme = App.store.load().theme;
@@ -19,22 +21,30 @@
     return window.matchMedia("(prefers-color-scheme: dark)").matches;
   }
 
-  function mount(header, nav) {
-    var sizeButton = el("button", { type: "button", "class": "tool" });
-    var themeButton = el("button", { type: "button", "class": "tool" });
+  function getScale() {
+    var scale = App.store.load().fontScale;
+    return sizes[scale - 1] ? scale : 1;
+  }
 
-    function apply() {
-      var data = App.store.load();
-      var scale = sizes[data.fontScale - 1] ? data.fontScale : 1;
-      html.setAttribute("data-scale", scale);
-      if (data.theme) html.setAttribute("data-theme", data.theme);
-      sizeButton.textContent = "글자 " + sizes[scale - 1];
-      themeButton.textContent = isDark() ? "밝게" : "어둡게";
-    }
+  function apply() {
+    var data = App.store.load();
+    html.setAttribute("data-scale", getScale());
+    if (data.theme) html.setAttribute("data-theme", data.theme);
+    sizeButton.textContent = "글자 " + sizes[getScale() - 1];
+    themeButton.textContent = isDark() ? "밝게" : "어둡게";
+  }
+
+  function setScale(step) {
+    App.store.setFontScale(step);
+    apply();
+  }
+
+  function mount(header, nav) {
+    sizeButton = el("button", { type: "button", "class": "tool" });
+    themeButton = el("button", { type: "button", "class": "tool" });
 
     sizeButton.addEventListener("click", function () {
-      App.store.setFontScale((Number(html.getAttribute("data-scale")) % sizes.length) + 1);
-      apply();
+      setScale((getScale() % sizes.length) + 1);
     });
     themeButton.addEventListener("click", function () {
       App.store.setTheme(isDark() ? "light" : "dark");
@@ -59,5 +69,5 @@
     });
   }
 
-  App.ui.nav = { mount: mount, setActive: setActive };
+  App.ui.nav = { mount: mount, setActive: setActive, sizes: sizes, getScale: getScale, setScale: setScale };
 })();

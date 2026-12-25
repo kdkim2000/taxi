@@ -114,6 +114,63 @@ check("섞기와 순서: 정답 유지, 안 푼 문제 먼저, 원본 유지", (
   assert.strictEqual(ordered[2].id, "a");
 });
 
+// 실제 문제 수와 상관없이 가짜 문제로 검사한다
+function fakeBank(extra) {
+  return config.subjects.flatMap((s) => Array.from({ length: s.examCount + extra }, (_, i) =>
+    ({ id: s.id + "-" + i, subject: s.id, answer: i % 4 })));
+}
+
+check("출제: 과목 순서와 문항 수, 중복 없음, 원본 유지", () => {
+  const bank = fakeBank(5).reverse();
+  const before = bank.map((q) => q.id).join();
+  const { questions: exam, shortage } = window.App.quiz.buildExam(bank, config.subjects);
+  assert.strictEqual(shortage.length, 0);
+  assert.strictEqual(exam.length, 70);
+  assert.strictEqual(new Set(exam.map((q) => q.id)).size, 70);
+  const expected = config.subjects.flatMap((s) => Array(s.examCount).fill(s.id));
+  assert.strictEqual(exam.map((q) => q.subject).join(), expected.join());
+  assert.strictEqual(bank.map((q) => q.id).join(), before);
+  assert.strictEqual(window.App.quiz.buildExam(fakeBank(0), config.subjects).questions.length, 70);
+});
+
+check("출제: 문제가 모자라면 과목과 부족한 수", () => {
+  const bank = fakeBank(0).filter((q) => q.subject !== "law" && q.id !== "geo-0");
+  const { questions: exam, shortage } = window.App.quiz.buildExam(bank, config.subjects);
+  assert.strictEqual(exam.length, 0);
+  assert.strictEqual(shortage.map((s) => s.id + ":" + s.lack).join(), "law:20,geo:1");
+});
+
+check("채점: 41문항 불합격, 42문항 합격, 안 푼 문제 오답", () => {
+  const { grade } = window.App.quiz;
+  const exam = fakeBank(0);
+  for (const [right, passed] of [[41, false], [42, true]]) {
+    // 앞의 right문항만 맞히고, 나머지는 절반은 틀리고 절반은 비워 둔다
+    const answers = {};
+    exam.forEach((q, i) => {
+      if (i < right) answers[q.id] = q.answer;
+      else if (i % 2) answers[q.id] = (q.answer + 1) % 4;
+    });
+    const score = grade(exam, answers, config.passScore);
+    assert.strictEqual(score.total, right);
+    assert.strictEqual(score.passed, passed);
+    assert.strictEqual(score.wrong.join(), exam.slice(right).map((q) => q.id).join());
+    assert.strictEqual(Object.values(score.bySubject).reduce((a, b) => a + b, 0), right);
+  }
+  const empty = grade(exam, {}, config.passScore);
+  assert.strictEqual(empty.total, 0);
+  assert.strictEqual(empty.wrong.length, 70);
+  assert.strictEqual(empty.bySubject.geo, 0);
+});
+
+check("기록: 모의고사 결과는 최근 10개", () => {
+  load("js/store.js"); // localStorage가 없으면 메모리에만 둔다
+  for (let i = 0; i < 12; i++) window.App.store.addExam({ total: i });
+  const { exams } = window.App.store.load();
+  assert.strictEqual(exams.length, 10);
+  assert.strictEqual(exams[0].total, 2);
+  assert.strictEqual(exams[9].total, 11);
+});
+
 check("진도: 장별 집계, 취약 장", () => {
   const { chapterStats, weakChapters, percent } = window.App.progress;
   const list = [];

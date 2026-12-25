@@ -25,6 +25,12 @@
       : { id: "wrong", mark: "✕", label: "오답" };
   }
 
+  function sourceNode(source) {
+    return /^https?:\/\//.test(source)
+      ? el("a", { href: source, target: "_blank", rel: "noopener" }, "출처 열기")
+      : el("span", {}, "출처: 학습용 정리 자료");
+  }
+
   // options: { key, subjectId, questions: 문제 목록을 돌려주는 함수, back: { href, label } }
   function render(root, options) {
     if (!sessions[options.key]) sessions[options.key] = createSession(options.questions());
@@ -66,15 +72,12 @@
     function result(item) {
       var q = item.question;
       var right = item.picked === item.answer;
-      var source = /^https?:\/\//.test(q.source)
-        ? el("a", { href: q.source, target: "_blank", rel: "noopener" }, "출처 열기")
-        : el("span", {}, "출처: 학습용 정리 자료");
       return el("div", { "class": "result " + (right ? "right" : "wrong") }, [
         el("p", {}, el("strong", {}, right ? "✓ 맞았습니다" : "✕ 틀렸습니다")),
         el("p", {}, q.explanation),
         el("p", { "class": "result-links" }, [
           el("a", { href: "#/theory/" + q.chapter + "/" + q.section, "class": "button" }, "이론 보기"),
-          source
+          sourceNode(q.source)
         ])
       ]);
     }
@@ -157,6 +160,7 @@
 
   App.ui.solve = {
     render: render,
+    sourceNode: sourceNode,
     has: function (key) { return Object.prototype.hasOwnProperty.call(sessions, key); },
     discard: function (prefix) {
       Object.keys(sessions).forEach(function (key) {

@@ -52,6 +52,14 @@
       var others = state.wrong.filter(function (x) { return x !== id; });
       set("wrong", correct ? others : others.concat(id));
     },
+    // 풀지 않고 틀린 것으로 처리한 문제. 오답노트에만 넣고 진도에는 세지 않는다
+    addWrong: function (id) {
+      if (state.wrong.indexOf(id) < 0) set("wrong", state.wrong.concat(id));
+    },
+    // 최근 10개만 남긴다 (뒤가 최신)
+    addExam: function (result) {
+      set("exams", state.exams.concat(result).slice(-10));
+    },
     // 화면 설정은 남기고 학습 기록만 지운다
     reset: function () {
       var fresh = empty();

@@ -5,19 +5,6 @@
   var root = document.getElementById("app");
   var cleanup = null;
 
-  // 아직 만들지 않은 화면
-  function soon(title, text) {
-    return {
-      render: function (target) {
-        target.append(
-          el("h1", {}, title),
-          el("p", {}, text),
-          el("a", { href: "#/theory", "class": "button primary" }, "이론 읽기")
-        );
-      }
-    };
-  }
-
   var routes = {
     "": { tab: "home", screen: ui.home },
     theory: { tab: "theory", screen: ui.theory },
@@ -25,13 +12,21 @@
     quiz: { tab: "quiz", screen: ui.quiz },
     wrong: { tab: "quiz", screen: ui.wrong },
     bookmarks: { tab: "quiz", screen: ui.bookmarks },
-    exam: { tab: "exam", screen: soon("모의고사", "실전 모의고사는 준비 중입니다. 먼저 이론을 읽어 두세요.") }
+    exam: { tab: "exam", screen: ui.exam }
   };
 
   function show() {
     // "#/theory/geo-1/절" → ["theory", "geo-1", "절"]
     var parts = location.hash.replace(/^#\/?/, "").split("/");
     var route = routes.hasOwnProperty(parts[0]) ? routes[parts[0]] : routes[""];
+    // 시험 중에 다른 화면으로 가면 확인을 받는다. 취소하면 주소를 되돌리고 시험 화면은 그대로 둔다
+    if (ui.exam.isRunning()) {
+      if (route.screen === ui.exam) return;
+      if (!ui.exam.confirmLeave()) {
+        location.hash = "#/exam";
+        return;
+      }
+    }
     if (cleanup) cleanup();
     root.replaceChildren();
     window.scrollTo(0, 0);

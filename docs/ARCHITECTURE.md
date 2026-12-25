@@ -100,6 +100,7 @@ vercel.json                    배포 설정
 | --- | --- |
 | `load()` | 저장된 기록. 없거나 깨졌으면 빈 기록 |
 | `recordAnswer(id, correct)` | `solved` 갱신, 틀리면 `wrong`에 추가, 맞히면 제거 |
+| `addWrong(id)` | 풀지 않은 문제를 오답노트에만 넣기 |
 | `addExam(result)` | 결과 추가, 최근 10개 유지 |
 | `toggleBookmark(id)` | 북마크 넣기·빼기 |
 | `setFontScale(step)` | 글자 크기 단계 저장 |
