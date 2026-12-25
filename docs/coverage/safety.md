@@ -52,7 +52,7 @@
 | 보장종목 | safety-5-types | 019, 020, 170, 171, 172 |
 | 보상·특례·청구 | safety-5-liability, safety-5-claim | 173, 174, 175, 176, 177 |
 
-문제 번호는 `safety-NNN`의 NNN. 전체 185문제, 그중 unverified 68문제.
+문제 번호는 `safety-NNN`의 NNN. 작성 때 185문제(unverified 68). 출제범위 정리 뒤 171문제(unverified 64)이며 뺀 번호는 [scope.md](scope.md)에 있다.
 
 ## 검증 문제 독립 대조 (2026-12-25)
 
