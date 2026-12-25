@@ -84,7 +84,8 @@
 
     var sections = theory.sections.map(function (section) {
       return el("section", { id: section.id, "class": "lesson" }, [
-        el("h2", {}, section.title)
+        el("h2", {}, section.title),
+        section.unverified ? el("p", { "class": "note" }, "※ 공식 확인 안 됨: 법령·공공기관 자료로 확인하지 못한 내용입니다.") : ""
       ].concat(section.blocks.map(block), [
         section.source.some(isWiki) ? el("p", { "class": "note" }, "일부 내용은 위키백과를 기준으로 정리했습니다.") : "",
         el("details", { "class": "sources" }, [el("summary", {}, "출처"), el("ul", {}, section.source.map(sourceNode))])

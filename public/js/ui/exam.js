@@ -129,7 +129,7 @@
         var mixed = App.quiz.shuffleChoices(q);
         return {
           id: q.id, subject: q.subject, chapter: q.chapter, section: q.section,
-          question: q.question, explanation: q.explanation, source: q.source,
+          question: q.question, explanation: q.explanation, source: q.source, unverified: q.unverified,
           choices: mixed.choices, answer: mixed.answer
         };
       }),
@@ -309,6 +309,7 @@
       el("p", {}, el("strong", {}, number + "번. " + item.question)),
       el("p", {}, picked === undefined ? "✕ 안 풂" : "✕ 내 답: " + item.choices[picked]),
       el("p", {}, "✓ 정답: " + item.choices[item.answer]),
+      App.ui.solve.unverifiedNote(item),
       el("p", {}, item.explanation),
       el("p", { "class": "result-links" }, [
         el("a", { href: "#/theory/" + item.chapter + "/" + item.section, "class": "button" }, "이론 보기"),

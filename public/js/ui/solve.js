@@ -25,6 +25,13 @@
       : { id: "wrong", mark: "✕", label: "오답" };
   }
 
+  // 공식 근거를 찾지 못한 문제의 표시
+  function unverifiedNote(question) {
+    return question.unverified
+      ? el("p", { "class": "note" }, "※ 공식 확인 안 됨: 법령·공공기관 자료로 확인하지 못한 문제입니다.")
+      : "";
+  }
+
   function sourceNode(source) {
     return /^https?:\/\//.test(source)
       ? el("a", { href: source, target: "_blank", rel: "noopener" }, "출처 열기")
@@ -133,6 +140,7 @@
           star
         ]),
         heading,
+        unverifiedNote(q),
         el("div", { "class": "choices" }, item.choices.map(function (text, i) { return choiceButton(item, text, i); })),
         el("div", { "aria-live": "polite" }, item.picked === null ? "" : result(item)),
         el("div", { "class": "stepper" }, [previous, next]),
@@ -161,6 +169,7 @@
   App.ui.solve = {
     render: render,
     sourceNode: sourceNode,
+    unverifiedNote: unverifiedNote,
     has: function (key) { return Object.prototype.hasOwnProperty.call(sessions, key); },
     discard: function (prefix) {
       Object.keys(sessions).forEach(function (key) {

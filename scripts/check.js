@@ -95,6 +95,9 @@ check("문제 데이터: id, 보기, 정답, 해설, 출처", () => {
     assert.ok(q.question && q.explanation && q.source, q.id + ": 문제·해설·출처");
     assert.ok(q.chapter.startsWith(q.subject + "-") && chapters.includes(q.chapter), q.id + ": 장");
     assert.ok(sectionIds.has(q.section), q.id + ": 이론 절 없음");
+    assert.ok(q.unverified === undefined || q.unverified === true, q.id + ": unverified");
+    const section = window.THEORY.flatMap((t) => t.sections).find((s) => s.id === q.section);
+    if (section.unverified) assert.ok(q.unverified, q.id + ": 확인 안 된 절의 문제는 unverified");
   }
 });
 
