@@ -197,6 +197,22 @@ check("index.html이 부르는 파일이 모두 있음", () => {
   for (const ref of refs) assert.ok(fs.existsSync(path.join(pub, ref)), "없음: " + ref);
 });
 
+check("배포 파일: sw.js 캐시 목록과 public/의 파일이 같음", () => {
+  const list = read(path.join(pub, "sw.js")).match(/var FILES = (\[[\s\S]*?\]);/);
+  assert.ok(list, "FILES 목록 없음");
+  const actual = fs.readdirSync(pub, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => path.relative(pub, path.join(entry.parentPath, entry.name)).split(path.sep).join("/"))
+    .filter((file) => file !== "sw.js");
+  assert.deepStrictEqual(JSON.parse(list[1]).sort(), ["./", ...actual].sort());
+});
+
+check("manifest: 아이콘 파일이 있음", () => {
+  const manifest = JSON.parse(read(path.join(pub, "manifest.webmanifest")));
+  assert.deepStrictEqual(manifest.icons.map((i) => i.sizes), ["192x192", "512x512"]);
+  for (const icon of manifest.icons) assert.ok(fs.existsSync(path.join(pub, icon.src)), "없음: " + icon.src);
+});
+
 check("vercel.json: public 폴더만 배포", () => {
   assert.strictEqual(JSON.parse(read(path.join(root, "vercel.json"))).outputDirectory, "public");
 });

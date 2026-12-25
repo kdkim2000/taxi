@@ -37,4 +37,14 @@
   ui.nav.mount(document.getElementById("top"), document.getElementById("tabs"));
   window.addEventListener("hashchange", show);
   show();
+
+  // 설치와 오프라인은 웹에서만 켠다. file://에서는 콘솔 오류가 나므로 하지 않는다
+  if (/^https?:$/.test(location.protocol)) {
+    document.head.append(el("link", { rel: "manifest", href: "manifest.webmanifest" }));
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(function () {
+        // 등록하지 못해도 온라인에서는 그대로 쓸 수 있다
+      });
+    }
+  }
 })();
