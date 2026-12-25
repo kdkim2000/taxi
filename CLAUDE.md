@@ -6,6 +6,8 @@
 
 구조: @docs/ARCHITECTURE.md
 
+진행 상황: `docs/PLAN.md` (단계를 마칠 때마다 갱신한다)
+
 배경 자료: `docs/경남 택시운전자격 취득 가이드.md` (필요할 때 읽는다)
 
 ## 원칙
@@ -24,7 +26,7 @@
 
 ### 배포
 
-`main`에 push하면 Vercel이 `public/`을 배포한다 (Vercel 연결 후). push는 곧 공개이므로 사용자가 요청할 때만 하고, 그 전에 아래 확인을 마친다.
+`main`에 push하면 Vercel이 `public/`을 배포한다 (Vercel 연결 후). push는 곧 공개이므로 사용자가 승인한 때(docs/PLAN.md의 단계 완료)에 하고, 그 전에 아래 확인을 마친다.
 
 ### 작업 절차
 
@@ -37,4 +39,4 @@
 
 - 바꾼 기능을 브라우저에서 직접 눌러 본다. 콘솔 오류가 없어야 한다
 - 화면을 바꾸면 폭 360px에서도 확인한다
-- 문제, `js/core/`, 앱 파일 목록을 바꾸면 `node scripts/check.js`를 실행한다 (스크립트는 개발 1단계에서 만든다)
+- 문제, `js/core/`, 앱 파일 목록을 바꾸면 `node scripts/check.js`를 실행한다
